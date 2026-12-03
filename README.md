@@ -1,37 +1,38 @@
-# Medição do Tempo de Propagação com HC-SR04 – BitDogLab
+# Medidor Visual de Condutividade e Resistência – BitDogLab
 
 ## 📌 Descrição do Projeto
 
-Este projeto utiliza o sensor ultrassônico **HC-SR04** conectado à placa **BitDogLab V7** para medir o tempo de propagação de uma onda ultrassônica.
+Este projeto utiliza a placa **BitDogLab** para medir de forma qualitativa a **condutividade e a resistência elétrica** de diferentes materiais (incluindo metais, grafite, líquidos e o próprio corpo humano) por meio de garras jacaré.
 
-O sistema realiza o disparo de um pulso ultrassônico pelo pino TRIG, monitora o sinal de retorno pelo pino ECHO e calcula a duração do pulso recebido.
-
-O resultado da medição é apresentado em tempo real em um display OLED de 128 × 128 pixels, utilizando comunicação I²C.
+O sistema realiza leituras analógicas contínuas pelo pino **GPIO 28 (`ANA-IN`)**, calcula a média de 10 amostras para estabilizar o sinal e aciona progressivamente os 25 LEDs da **matriz NeoPixel 5×5** de acordo com 24 limiares predefinidos: quanto menor a resistência do material testado, maior a tensão lida e mais LEDs se acendem.
 
 ## 🛠️ Hardware utilizado
 
-- BitDogLab V7
-- Sensor ultrassônico HC-SR04
-- Display OLED SH1107 (128 × 128 pixels)
+- BitDogLab (com matriz de LEDs NeoPixel 5×5 integrada)
+- Cabos com garras jacaré
+- Materiais variados para teste (metais, grafite, água pura/salgada, frutas, corpo humano etc.)
+- *(Opcional)* Resistor de *pull-down* (10 kΩ a 100 kΩ) entre `GP28` e `GND`, caso não seja utilizado o *pull-down* interno via software
 
 ## 🔌 Ligações
 
-| Componente | Pino BitDogLab |
+| Componente / Terminal | Pino BitDogLab |
 |---|---|
-| HC-SR04 – TRIG | GPIO 1 |
-| HC-SR04 – ECHO | GPIO 0 |
-| OLED – SCL | GPIO 3 |
-| OLED – SDA | GPIO 2 |
+| Garra jacaré 1 (Alimentação do teste) | 3V3 |
+| Garra jacaré 2 (Leitura analógica) | GPIO 28 (`ANA-IN`) |
+| Referência *(opcional / pull-down)* | GND (ou `AGND`) |
+| Matriz de LEDs NeoPixel (5×5) | GPIO 7 (ligação interna na placa) |
 
-**Atenção:** O pino ECHO do HC-SR04 opera em nível lógico de 5 V. Utilize um divisor de tensão ou conversor de nível lógico antes de conectá-lo diretamente ao GPIO da placa.
+**Atenção:**
+- Utilize apenas o pino **3V3** (nunca conecte as garras ao pino **5V**), pois o ADC do RP2040 opera em nível máximo de 3,3 V.
+- Na BitDogLab, o **GPIO 28** é compartilhado com o microfone de eletreto integrado através do *solder jumper* **JP1**. Para evitar interferência da tensão de repouso do microfone (~1,65 V) na leitura das garras jacaré, certifique-se de que o **JP1** esteja configurado para isolar o microfone e direcionar o `GP28` ao terminal `ANA-IN`.
 
 ## 💻 Software e bibliotecas
 
-O projeto foi desenvolvido em **MicroPython**, utilizando:
+O projeto foi desenvolvido em **MicroPython**, utilizando bibliotecas nativas:
 
-- `machine`: configuração e controle dos pinos GPIO e I²C.
-- `utime`: controle de temporização e medição em microssegundos.
-- `sh1107`: biblioteca para comunicação com o display OLED SH1107.
+- `machine` (`ADC`, `Pin`): leitura analógica de 16 bits e configuração dos pinos GPIO.
+- `time`: temporização entre amostras (`time.sleep`).
+- `neopixel`: controle da matriz endereçável de 25 LEDs RGB.
 
 - Interpretador: [Thonny IDE](https://thonny.org/)
 
@@ -39,75 +40,20 @@ O projeto foi desenvolvido em **MicroPython**, utilizando:
 
 O programa executa continuamente as seguintes etapas:
 
-1. Configura o pino TRIG como saída e o ECHO como entrada.
-2. Envia um pulso de 10 µs ao pino TRIG para iniciar a medição.
-3. Aguarda o sinal ECHO assumir nível lógico HIGH.
-4. Registra o instante inicial da resposta.
-5. Aguarda o retorno do ECHO para nível LOW.
-6. Registra o instante final e calcula a duração do pulso.
-7. Exibe o tempo medido no display OLED.
+1. Inicializa a matriz de 25 LEDs NeoPixel no **GPIO 7** e a entrada analógica `ADC(28)` no **GPIO 28**.
+2. Realiza **10 leituras consecutivas** (`adc.read_u16()`) com intervalo de `0,01 s` (10 ms) entre elas.
+3. Calcula a média aritmética das 10 amostras para suavizar ruídos elétricos:
 
-### Medição do tempo
+   $$\text{média} = \frac{\sum_{j=0}^{9} \text{valor}_j}{10}$$
 
-A duração do pulso é calculada pela diferença entre os instantes de início e término do sinal ECHO:
+4. Exibe o valor médio no terminal serial (REPL) para acompanhamento numérico.
+5. Compara a média obtida com 24 limiares crescentes (`Thd1 = 800` até `Thd24 = 65000`).
+6. Atualiza a matriz 5×5 acendendo de **1 a 25 LEDs** na cor vermelha `(10, 0, 0)` coluna por coluna, funcionando como uma barra de intensidade proporcional à condutividade do material.
 
-\[
-t = t_{final} - t_{inicial}
-\]
+### Leitura em aberto e calibração
 
-O resultado é apresentado em microssegundos (µs).
+Com as garras jacaré abertas (sem resistor de *pull-down* físico), o pino pode captar ruído elétrico ambiente ou apresentar um pequeno *offset* de repouso. Caso necessário, é possível ativar o resistor de *pull-down* interno logo após inicializar o ADC:
 
-O código também implementa um mecanismo de timeout de 30.000 µs para evitar que o programa permaneça indefinidamente aguardando uma resposta do sensor.
-
-## 🖥️ Interface OLED
-
-O display apresenta:
-
-- Identificação do sensor HC-SR04.
-- Tempo de propagação medido em microssegundos.
-- Mensagem de ausência de resposta quando ocorre timeout.
-
-## 📂 Estrutura do projeto
-
-```text
-EX028/
-│
-├── BitDogBeats - RoteiroV2.pdf
-├── README.md
-└── src/
-     │
-     ├── main.py
-     └── sh1107.py
-```
-
-- `main.py`: código principal de aquisição e apresentação das medições.
-- `sh1107.py`: biblioteca de controle do display OLED.
-- `README.md`: documentação do projeto.
-- `BitDogBeats - RoteiroV2.pdf`: Roteiro utilizado em sala
-
-## 🚀 Como executar
-
-1. Conecte o HC-SR04 e o display OLED à BitDogLab conforme a tabela de ligações.
-2. Instale a biblioteca `sh1107.py` na placa.
-3. Transfira o código principal para a BitDogLab.
-4. Execute o programa utilizando um ambiente compatível com MicroPython, como o Thonny.
-5. Observe os valores de tempo apresentados no display OLED.
-
-## 🎯 Objetivo educacional
-
-O projeto permite explorar conceitos fundamentais de sistemas embarcados, incluindo:
-
-- Configuração de entradas e saídas digitais.
-- Comunicação I²C.
-- Temporização em microssegundos.
-- Aquisição de sinais digitais.
-- Medição de largura de pulso.
-- Tratamento de timeout.
-- Integração entre sensores e displays.
-
----
-
-**Plataforma:** BitDogLab V7  
-**Linguagem:** MicroPython  
-**Sensor:** HC-SR04  
-**Display:** OLED SH1107
+```python
+adc = ADC(28)
+Pin(28, Pin.IN, Pin.PULL_DOWN)
