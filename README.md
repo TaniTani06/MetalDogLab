@@ -57,11 +57,12 @@ Com as garras jacaré abertas (sem resistor de *pull-down* físico), o pino pode
 ```python
 adc = ADC(28)
 Pin(28, Pin.IN, Pin.PULL_DOWN)
+```
 
 ## 📂 Estrutura do projeto
 
-```text
-Medidor-Condutividade/
+```
+MetalDogLab/
 │
 ├── README.md
 └── src/
