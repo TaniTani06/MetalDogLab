@@ -57,3 +57,40 @@ Com as garras jacaré abertas (sem resistor de *pull-down* físico), o pino pode
 ```python
 adc = ADC(28)
 Pin(28, Pin.IN, Pin.PULL_DOWN)
+
+## 📂 Estrutura do projeto
+
+```text
+Medidor-Condutividade/
+│
+├── README.md
+└── src/
+     └── main.py
+```
+
+- `src/main.py`: código principal de aquisição analógica, cálculo da média e acionamento da matriz NeoPixel.
+- `README.md`: documentação do projeto.
+
+## 🚀 Como executar
+
+1. Conecte as garras jacaré aos terminais **3V3** e **GP28 (`ANA-IN`)** da BitDogLab.
+2. Abra o arquivo `main.py` no **Thonny IDE** e salve/transfira para a placa.
+3. Execute o programa e acompanhe os valores impressos no Shell do Thonny.
+4. Encoste as duas garras em diferentes objetos, líquidos ou entre as mãos para observar a resposta na matriz de LEDs 5×5.
+
+## 🎯 Objetivo educacional
+
+O projeto permite explorar conceitos de **Física/Ciências** e **Sistemas Embarcados**, incluindo:
+
+- Condutividade e resistência elétrica em diferentes materiais (condutores, isolantes e corpo humano).
+- Conversão Analógico-Digital (ADC de 16 bits: escala de `0` a `65535` para `0` a `3,3 V`).
+- Amostragem e filtragem de sinal por média simples.
+- Estruturas condicionais baseadas em limiares (*thresholds*).
+- Controle de LEDs RGB endereçáveis (NeoPixel) em matriz.
+
+---
+
+**Plataforma:** BitDogLab  
+**Linguagem:** MicroPython  
+**Entrada:** ADC (`GPIO 28` / `ANA-IN`)  
+**Saída:** Matriz NeoPixel 5×5 (`GPIO 7`)
