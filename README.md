@@ -65,11 +65,10 @@ Pin(28, Pin.IN, Pin.PULL_DOWN)
 MetalDogLab/
 │
 ├── README.md
-└── src/
-     └── main.py
+└── main.py
 ```
 
-- `src/main.py`: código principal de aquisição analógica, cálculo da média e acionamento da matriz NeoPixel.
+- `main.py`: código principal de aquisição analógica, cálculo da média e acionamento da matriz NeoPixel.
 - `README.md`: documentação do projeto.
 
 ## 🚀 Como executar
