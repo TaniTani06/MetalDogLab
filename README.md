@@ -94,3 +94,13 @@ O projeto permite explorar conceitos de **Física/Ciências** e **Sistemas Embar
 **Linguagem:** MicroPython  
 **Entrada:** ADC (`GPIO 28` / `ANA-IN`)  
 **Saída:** Matriz NeoPixel 5×5 (`GPIO 7`)
+
+## 🎓 Sugestão de modelo de aplicação
+
+Para replicar a oficina em sala de aula, um modelo sugerido de oficina que pode ser utilizado consiste nos seguintes passos:
+
+1. **Preparação e organização dos grupos:** separe uma BitDogLab previamente configurada e dois cabos com pontas jacaré para cada grupo de até **5 alunos**, além de uma seleção de materiais variados para teste.
+2. **Explicação inicial:** apresente brevemente os conceitos de **resistência** e **condutividade elétrica**, diferenciando materiais condutores e isolantes.
+3. **Demonstração do dispositivo:** mostre o medidor em funcionamento na BitDogLab, explicando como a matriz de LEDs responde de acordo com a facilidade com que a corrente elétrica atravessa o material.
+4. **Experimentação prática:** deixe os alunos testarem livremente diferentes materiais (como metais, grafite, água, frutas e o próprio corpo humano) e observarem as variações no número de LEDs acesos.
+5. **Quiz de fixação:** finalize a oficina aplicando um pequeno quiz para revisar e consolidar os conceitos observados durante os testes.
